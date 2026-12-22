@@ -1,0 +1,63 @@
+<form version="1.1" theme="dark">
+  <label>Monitor_Windows_Events</label>
+  <description>Windows Security event monitoring</description>
+  <fieldset submitButton="false">
+    <input type="time" token="t">
+      <label>Time Range</label>
+      <default><earliest>-24h@h</earliest><latest>now</latest></default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <title>Events Over Time by EventCode</title>
+      <chart>
+        <search>
+          <query>index="own-windows" sourcetype=WinEventLog:Security | timechart count by EventCode limit=10</query>
+          <earliest>$t.earliest$</earliest><latest>$t.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Top 10 Logon IDs</title>
+      <chart>
+        <search>
+          <query>index="own-windows" sourcetype=WinEventLog:Security | stats count by Logon_ID | sort - count | head 10</query>
+          <earliest>$t.earliest$</earliest><latest>$t.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Failed Logons (4625)</title>
+      <table>
+        <search>
+          <query>index="own-windows" sourcetype=WinEventLog:Security EventCode=4625 | stats count latest(_time) as last_seen by Account_Name, Source_Network_Address | convert ctime(last_seen) | sort - count</query>
+          <earliest>$t.earliest$</earliest><latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+    <panel>
+      <title>Top SYSTEM Session Events (0x3E7)</title>
+      <table>
+        <search>
+          <query>index="own-windows" sourcetype=WinEventLog:Security Logon_ID=0x3E7 | top limit=5 EventCode</query>
+          <earliest>$t.earliest$</earliest><latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Recent Events</title>
+      <table>
+        <search>
+          <query>index="own-windows" sourcetype=WinEventLog:Security | head 100 | table _time, host, EventCode, Account_Name, Logon_ID</query>
+          <earliest>$t.earliest$</earliest><latest>$t.latest$</latest>
+        </search>
+      </table>
+    </panel>
+  </row>
+</form>
